@@ -10,7 +10,18 @@ namespace Config
 		if (!std::filesystem::exists(path))
 			return;
 
-		auto config = toml::parse_file(path.string());
+		// toml++ throws on a malformed file; this runs from a menu event on the game thread,
+		// so an uncaught exception would terminate the game.
+		toml::table config;
+		try {
+			config = toml::parse_file(path.string());
+		} catch (const toml::parse_error& err) {
+			REX::WARN("{}: parse error: {}", path.string(), err.description());  // REX::ERROR collides with the ERROR macro of wingdi.h
+			return;
+		} catch (...) {
+			REX::WARN("{}: unknown error while reading", path.string());
+			return;
+		}
 		auto items = config["Config"]["Items"].as_array();
 		if (!items) {
 			//Utility::Notification(fmt::format("ERROR: can't load toml file:{}", path.string())); aa

@@ -4,7 +4,16 @@ namespace Utility
 {
 	void ExecuteCommandString(std::string command, std::string displayPrefix)
 	{
-		ExecuteCommand(0, command.data());
+		// Resolved lazily (after SFSE::Init) instead of at static initialization.
+		using manager_t = void*;
+		using execute_t = void(manager_t, const char*);
+		static REL::Relocation<manager_t*> manager{ REL::ID(ConsoleManager_ID) };
+		static REL::Relocation<execute_t*> execute{ REL::ID(ConsoleExecute_ID) };
+		if (*manager == nullptr) {
+			Utility::Notification(displayPrefix + "console manager is not ready: " + command);
+			return;
+		}
+		execute(*manager, command.c_str());
 		Utility::Notification(displayPrefix + command);
 	}
 
@@ -23,7 +32,7 @@ namespace Utility
 		if (NotificationOn)
 			RE::DebugNotification(message.c_str());
 		if (InfoOn)
-			logger::info("{}", message);
+			REX::INFO("{}", message);
 	}
 
 	bool InGameScene()
@@ -68,7 +77,7 @@ namespace Utility
 	{
 		int intValue;
 		try {
-			intValue = std::stoi(formID, 0, 16);  // ÉxÅ[ÉX16Åi16êiêîÅjÇ≈ïœä∑
+			intValue = std::stoi(formID, 0, 16);  // „Éô„Éº„Çπ16Ôºà16ÈÄ≤Êï∞Ôºâ„ÅßÂ§âÊèõ
 			return intValue;
 		} catch (const std::invalid_argument& ia) {
 			return 0;
