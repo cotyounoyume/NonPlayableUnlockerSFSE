@@ -7,3 +7,6 @@ deploy-*.ps1
 build/
 Plugin/dist
 aaacmake.bat
+bbb_rebuild.bat
+
+.xmake/
